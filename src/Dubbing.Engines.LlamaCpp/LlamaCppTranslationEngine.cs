@@ -62,7 +62,7 @@ public sealed class LlamaCppTranslationEngine(SettingsStore settings, IRuntimeLo
                 }
                 else
                 {
-                    var root = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
+                    var root = await response.Content.ReadFromJsonAsync<JsonElement>((System.Text.Json.JsonSerializerOptions?)null, cancellationToken);
                     try { return Parse(root.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString()!, request); }
                     catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException or EngineException) { last = ex; }
                 }
