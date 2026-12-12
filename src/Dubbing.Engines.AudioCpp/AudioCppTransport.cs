@@ -34,7 +34,7 @@ public sealed class AudioCppTransport(SettingsStore settings, ModelCatalog catal
             using var response = await SendAsync(message, ct);
             await CheckAsync(response, ct);
             residentModel = model.Id;
-            return await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+            return await response.Content.ReadFromJsonAsync<JsonElement>((System.Text.Json.JsonSerializerOptions?)null, ct);
         }, ct);
     public Task SpeechAsync(CatalogModel model, object request, string output, CancellationToken ct) =>
         coordinator.RunAsync("audio.cpp", ReleaseAsync, host.Stop, async () =>
