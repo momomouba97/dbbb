@@ -67,7 +67,11 @@ fetch_commit() { # url commit dir
   git -C "$dir" fetch -q --depth 1 origin "$commit"
   git -C "$dir" checkout -q FETCH_HEAD
   [[ "$(git -C "$dir" rev-parse HEAD)" == "$commit" ]] || die "Wrong commit fetched from $url"
-  if [[ -f "$dir/.gitmodules" ]]; then git -C "$dir" submodule update --init --recursive --depth 1 -q; fi
+  if [[ -f "$dir/.gitmodules" ]]; then
+    # Submodules are declared with SSH URLs; CI has no SSH key, so use HTTPS.
+    git config --global url."https://github.com/".insteadOf "git@github.com:"
+    git -C "$dir" submodule sync -q
+    git -C "$dir" submodule update --init --recursive --depth 1 -q; fi
 }
 
 download_verified() { # url sha256 dest
