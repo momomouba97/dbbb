@@ -38,7 +38,7 @@ public sealed class OllamaTranslationEngine : ITranslationEngine, IDisposable
                 if (name.Contains(":cloud", StringComparison.OrdinalIgnoreCase) || IsRemote(model)) continue;
                 using var response = await http.PostAsJsonAsync("api/show", new { model = name }, timeout.Token);
                 await CheckAsync(response, timeout.Token);
-                var details = await response.Content.ReadFromJsonAsync<JsonElement>(timeout.Token);
+                var details = await response.Content.ReadFromJsonAsync<JsonElement>((System.Text.Json.JsonSerializerOptions?)null, timeout.Token);
                 if (IsRemote(details)) continue;
                 if (details.TryGetProperty("capabilities", out var capabilities) &&
                     !capabilities.EnumerateArray().Any(c => c.GetString() == "completion")) continue;
@@ -86,7 +86,7 @@ public sealed class OllamaTranslationEngine : ITranslationEngine, IDisposable
                 string? content = null;
                 try
                 {
-                    var root = await response.Content.ReadFromJsonAsync<JsonElement>(ct);
+                    var root = await response.Content.ReadFromJsonAsync<JsonElement>((System.Text.Json.JsonSerializerOptions?)null, ct);
                     content = root.GetProperty("message").GetProperty("content").GetString();
                     if (string.IsNullOrWhiteSpace(content)) throw new EngineException("Ollama returned empty message content.");
                     if (root.TryGetProperty("done_reason", out var reason) && reason.GetString() == "length")
