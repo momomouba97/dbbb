@@ -18,8 +18,9 @@ public sealed class LocalServerHost : IDisposable
         if (process is { HasExited: false } && configuration == configurationKey) return endpoint!;
         Stop();
         int port;
-        using (var listener = new TcpListener(IPAddress.Loopback, 0))
-        { listener.Start(); port = ((IPEndPoint)listener.LocalEndpoint).Port; }
+        var listener = new TcpListener(IPAddress.Loopback, 0); // TcpListener is IDisposable only on .NET 8+
+        try { listener.Start(); port = ((IPEndPoint)listener.LocalEndpoint).Port; }
+        finally { listener.Stop(); }
         endpoint = new Uri($"http://127.0.0.1:{port}/");
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true };
